@@ -385,8 +385,13 @@ el.innerHTML=hot.map(o=>`<div class="lo"><b>🔥 ${o.t||'عرض'}</b> ${o.n} ب�
 function use(d){if(!d)return;try{localStorage.setItem('mw_live',JSON.stringify(d))}catch(e){}apply(d.list,d.prices,d.hidden,d.info)}
 function get(m){if(m.attachment&&m.attachment.url){fetch(m.attachment.url).then(r=>r.json()).then(use).catch(()=>{})}else{try{use(JSON.parse(m.message))}catch(e){}}}
 const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}';document.head.appendChild(st);
-fetch('https://ntfy.sh/'+OT+'/json?poll=1&since=24h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){const m=L[L.length-1];get(m)}else{try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}}).catch(()=>{});
+function liveMenu(L){try{if(Array.isArray(L.cats)&&L.cats.length){CATS.length=0;L.cats.forEach(c=>CATS.push([c[0],c[1]]))}
+const old={};M.forEach(m=>old[m.code]=m);M.length=0;L.items.forEach((x,i)=>{const o=old[x.code]||{};const v=(x.s&&x.s.length)?x.s:[['',0]];const p=+v[0][1];const m={id:o.id||1000+i,c:x.c,n:x.n,d:x.d||'',p:p,k:o.k||'kofta',code:x.code};if(o.tag)m.tag=o.tag;if(v.length>1)m.s=v.map(a=>[a[0],+a[1]-p]);if(x.hide)m.hide=true;if(x.img)RP[x.code]=x.img;M.push(m)});
+base=null;renderTabs();renderList();bar()}catch(e){}}
+function start(){fetch('https://ntfy.sh/'+OT+'/json?poll=1&since=24h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){const m=L[L.length-1];get(m)}else{try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}}).catch(()=>{});
 try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{get(JSON.parse(e.data))}catch(x){}}}catch(e){}
+}
+fetch('live/menu.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{if(L&&Array.isArray(L.items)&&L.items.length)liveMenu(L)}).catch(()=>{}).finally(start);
 })();
 
 }
