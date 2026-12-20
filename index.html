@@ -39,6 +39,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .app{max-width:460px;margin:0 auto;min-height:100vh;background:var(--panel);position:relative;padding-bottom:110px;box-shadow:0 0 80px #0008}
 .nw{white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.lo.lom{display:block;padding:0!important;overflow:hidden}.lo.lom video,.lo.lom img{display:block;width:100%;max-height:340px;object-fit:cover;background:#000}.lo.lom .lot{padding:10px 14px}
 </style>
 </head>
 <body>
@@ -384,7 +385,7 @@ function apply(list,prices,hidden,info){if(!base)base=M.map(m=>({p:m.p,tag:m.tag
 const now=Date.now();(list||[]).filter(o=>!o.until||o.until>now).forEach(o=>{const m=(o.c&&M.find(x=>x.code===o.c))||M.find(x=>x.n.trim()===String(o.n).trim());if(m){m.tag=(o.t||'عرض');if(o.v&&m.s&&!m.s.some(x=>x[0]===o.v))return;if(o.v&&m.s&&m.s[1]&&o.v===m.s[1][0]){m.s[1][1]=o.p-m.p;m.s[1][0]=m.s[1][0]+' (عرض)'}else{const sz=m.s&&m.s[1]?m.s[1][1]+m.p:0;m.old=m.p;m.p=o.p;if(m.s&&m.s[1])m.s[1][1]=sz-m.p}}});
 try{renderList();bar()}catch(e){}
 const hot=(list||[]).filter(o=>!o.until||o.until>now);let el=document.getElementById('liveOff');if(!el){el=document.createElement('div');el.id='liveOff';const t=document.getElementById('tabs')||document.querySelector('.offers');t&&t.parentNode.insertBefore(el,t)}
-el.innerHTML=hot.map(o=>`<div class="lo"><b>🔥 ${o.t||'عرض'}</b> ${o.n} بـ <span class="nw">${o.p} ج</span> بدل <del class="nw">${o.old} ج</del></div>`).join('');}
+const sp=u=>/^(img|vid)\/[\w\/.-]+$/.test(u||'')?u:'';el.innerHTML=hot.map(o=>{const vd=sp(o.vd),im=sp(o.i);return `<div class="lo${vd||im?' lom':''}">${vd?`<video src="${vd}" ${im?`poster="${im}"`:''} autoplay muted loop playsinline preload="metadata"></video>`:im?`<img src="${im}" alt="" loading="lazy">`:''}<div class="lot"><b>🔥 ${o.t||'عرض'}</b> ${o.n} بـ <span class="nw">${o.p} ج</span> بدل <del class="nw">${o.old} ج</del></div></div>`}).join('');}
 function use(d){if(!d)return;try{localStorage.setItem('mw_live',JSON.stringify(d))}catch(e){}apply(d.list,d.prices,d.hidden,d.info)}
 function get(m){if(m.attachment&&m.attachment.url){fetch(m.attachment.url).then(r=>r.json()).then(use).catch(()=>{})}else{try{use(JSON.parse(m.message))}catch(e){}}}
 const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}';document.head.appendChild(st);
