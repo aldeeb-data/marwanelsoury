@@ -114,6 +114,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .offers{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 4px;scrollbar-width:none}
 .offer{flex:0 0 82%;scroll-snap-align:start;border-radius:20px;padding:16px;min-height:104px;position:relative;overflow:hidden}
 .offer h3{margin:0 0 4px;font-size:18px;line-height:1.2}.offer p{margin:0;font-size:14px;opacity:.85}
+.offer.oimg{min-height:150px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;border:0}
+.offer[data-code]{cursor:pointer}
 .offer code{display:inline-block;margin-top:8px;background:#0003;border-radius:8px;padding:2px 8px;font-family:inherit;font-size:13px}
 .o1{background:linear-gradient(135deg,#E0242D,#8f0f16)}.o2{background:linear-gradient(135deg,#3a2b2b,#1f1717);border:1px solid #5a2a2a}.o3{background:linear-gradient(135deg,#2e3a33,#1c2420);border:1px solid var(--line)}
 .search{margin:14px 20px 0;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
@@ -389,7 +391,14 @@ const sp=u=>/^(img|vid)\/[\w\/.-]+$/.test(u||'')?u:'';el.innerHTML=hot.map(o=>{c
 function use(d){if(!d)return;try{localStorage.setItem('mw_live',JSON.stringify(d))}catch(e){}apply(d.list,d.prices,d.hidden,d.info)}
 function get(m){if(m.attachment&&m.attachment.url){fetch(m.attachment.url).then(r=>r.json()).then(use).catch(()=>{})}else{try{use(JSON.parse(m.message))}catch(e){}}}
 const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}';document.head.appendChild(st);
-let MV=0;function liveMenu(L){try{MV=Math.max(MV,+L.ver||0);if(Array.isArray(L.cats)&&L.cats.length){CATS.length=0;L.cats.forEach(c=>CATS.push([c[0],c[1]]))}
+let MV=0;
+/* كروت العروض أعلى الصفحة تأتي من الكاشير (إضافة/تعديل/حذف/صور) */
+function eh(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderCards(C){const sec=document.querySelector('section.offers');if(!sec)return;if(!C.length){sec.style.display='none';return}sec.style.display='';
+sec.innerHTML=C.map(c=>{const im=c.img&&/^(img\/[\w\/.-]+|https:\/\/raw\.githubusercontent\.com\/[\w\/.-]+)$/.test(c.img)?c.img:'';const st=/^o[123]$/.test(c.s)?c.s:'o1';
+return `<div class="offer ${st}${im?' oimg':''}"${c.code?` data-code="${eh(c.code)}" role="button" tabindex="0"`:''}${im?` style="background-image:linear-gradient(0deg,#000d 8%,#0005 55%,#0000),url('${im}')"`:''}><h3>${eh(c.t)}</h3>${c.p?`<p>${eh(c.p)}</p>`:''}${c.code?'<code>اطلب الآن ←</code>':''}</div>`}).join('');
+if(!sec.dataset.bound){sec.dataset.bound=1;sec.addEventListener('click',e=>{const d=e.target.closest('[data-code]');if(!d)return;const m=M.find(x=>x.code===d.dataset.code&&!x.hide);if(m)itemSheet(m.id)})}}
+function liveMenu(L){try{MV=Math.max(MV,+L.ver||0);if(Array.isArray(L.cards))renderCards(L.cards);if(Array.isArray(L.cats)&&L.cats.length){CATS.length=0;L.cats.forEach(c=>CATS.push([c[0],c[1]]))}
 const old={};M.forEach(m=>old[m.code]=m);M.length=0;L.items.forEach((x,i)=>{const o=old[x.code]||{};const v=(x.s&&x.s.length)?x.s:[['',0]];const p=+v[0][1];const m={id:o.id||1000+i,c:x.c,n:x.n,d:x.d||'',p:p,k:o.k||'kofta',code:x.code};if(o.tag)m.tag=o.tag;if(v.length>1)m.s=v.map(a=>[a[0],+a[1]-p]);else if(o.s&&v[0][0])m.n=m.n+' — '+v[0][0];if(x.hide)m.hide=true;if(x.img)RP[x.code]=x.img;M.push(m)});
 base=null;renderTabs();renderList();bar()}catch(e){}}
 function start(){fetch('https://ntfy.sh/'+OT+'/json?poll=1&since=24h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){const m=L[L.length-1];get(m)}else{try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}}).catch(()=>{});
@@ -398,7 +407,7 @@ try{const es=new EventSource('https://ntfy.sh/'+OT+'/sse');es.onmessage=e=>{try{
 fetch('live/menu.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{if(L&&Array.isArray(L.items)&&L.items.length)liveMenu(L)}).catch(()=>{}).finally(start);
 /* تحديث فوري للمنيو: الكاشير يرسل إشعارًا بعد كل نشر، فيقرأ المتجر النسخة الجديدة مباشرةً من GitHub دون انتظار إعادة بناء الموقع */
 const MT=OT+'-m',GHR='https://raw.githubusercontent.com/aldeeb-data/marwanelsoury/main/';
-function menuFresh(v){if(v&&v<=MV)return;fetch('https://api.github.com/repos/aldeeb-data/marwanelsoury/contents/live/menu.json?ref=main',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{if(!L||!Array.isArray(L.items)||!L.items.length||(+L.ver||0)<=MV)return;L.items.forEach(x=>{if(x.img&&/^img\/u\//.test(x.img))x.img=GHR+x.img});liveMenu(L);try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}).catch(()=>{})}
+function menuFresh(v){if(v&&v<=MV)return;fetch('https://api.github.com/repos/aldeeb-data/marwanelsoury/contents/live/menu.json?ref=main',{headers:{Accept:'application/vnd.github.raw+json'},cache:'no-store'}).then(r=>r.ok?r.json():null).then(L=>{if(!L||!Array.isArray(L.items)||!L.items.length||(+L.ver||0)<=MV)return;L.items.forEach(x=>{if(x.img&&/^img\/u\//.test(x.img))x.img=GHR+x.img});(L.cards||[]).forEach(c=>{if(c.img&&/^img\/c\//.test(c.img))c.img=GHR+c.img});liveMenu(L);try{const d=JSON.parse(localStorage.getItem('mw_live')||'null');if(d)apply(d.list,d.prices,d.hidden,d.info)}catch(e){}}).catch(()=>{})}
 setTimeout(()=>{fetch('https://ntfy.sh/'+MT+'/json?poll=1&since=12h').then(r=>r.text()).then(t=>{const L=t.trim().split('\n').map(l=>{try{return JSON.parse(l)}catch(e){return null}}).filter(m=>m&&m.event==='message');if(L.length){try{menuFresh(+JSON.parse(L[L.length-1].message).ver)}catch(e){}}}).catch(()=>{});
 try{const es=new EventSource('https://ntfy.sh/'+MT+'/sse');es.onmessage=e=>{try{menuFresh(+JSON.parse(JSON.parse(e.data).message).ver)}catch(x){}}}catch(e){}},1500);
 })();
