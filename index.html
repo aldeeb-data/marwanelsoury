@@ -116,6 +116,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{
 .offer h3{margin:0 0 4px;font-size:18px;line-height:1.2}.offer p{margin:0;font-size:14px;opacity:.85}
 .offer.oimg{min-height:150px;background-size:cover;background-position:center;display:flex;flex-direction:column;justify-content:flex-end;border:0}
 .offer[data-code]{cursor:pointer}
+.offer.oimg h3,.offer.oimg p{text-shadow:0 2px 6px #000}
 .offer code{display:inline-block;margin-top:8px;background:#0003;border-radius:8px;padding:2px 8px;font-family:inherit;font-size:13px}
 .o1{background:linear-gradient(135deg,#E0242D,#8f0f16)}.o2{background:linear-gradient(135deg,#3a2b2b,#1f1717);border:1px solid #5a2a2a}.o3{background:linear-gradient(135deg,#2e3a33,#1c2420);border:1px solid var(--line)}
 .search{margin:14px 20px 0;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px}
@@ -407,7 +408,7 @@ let MV=0;
 function eh(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderCards(C){const sec=document.querySelector('section.offers');if(!sec)return;if(!C.length){sec.style.display='none';return}sec.style.display='';
 sec.innerHTML=C.map(c=>{const im=c.img&&/^(img\/[\w\/.-]+|https:\/\/raw\.githubusercontent\.com\/[\w\/.-]+)$/.test(c.img)?c.img:'';const st=/^o[123]$/.test(c.s)?c.s:'o1';
-return `<div class="offer ${st}${im?' oimg':''}"${c.code?` data-code="${eh(c.code)}" role="button" tabindex="0"`:''}${im?` style="background-image:linear-gradient(0deg,#000d 8%,#0005 55%,#0000),url('${im}')"`:''}><h3>${eh(c.t)}</h3>${c.p?`<p>${eh(c.p)}</p>`:''}${c.code?'<code>اطلب الآن ←</code>':''}</div>`}).join('');
+return `<div class="offer ${st}${im?' oimg':''}"${c.code?` data-code="${eh(c.code)}" role="button" tabindex="0"`:''}${im?` style="background-image:linear-gradient(0deg,#000e 10%,#0009 60%,#0007),url('${im}')"`:''}><h3>${eh(c.t)}</h3>${c.p?`<p>${eh(c.p)}</p>`:''}${c.code?'<code>اطلب الآن ←</code>':''}</div>`}).join('');
 if(!sec.dataset.bound){sec.dataset.bound=1;sec.addEventListener('click',e=>{const d=e.target.closest('[data-code]');if(!d)return;const m=M.find(x=>x.code===d.dataset.code&&!x.hide);if(m)itemSheet(m.id)})}}
 function liveMenu(L){try{MV=Math.max(MV,+L.ver||0);if(L.coupons&&typeof L.coupons==='object'){CPN={pub:L.coupons.pub||null,list:Array.isArray(L.coupons.list)?L.coupons.list:[]}}if(Array.isArray(L.cards))renderCards(L.cards);if(Array.isArray(L.cats)&&L.cats.length){CATS.length=0;L.cats.forEach(c=>CATS.push([c[0],c[1]]))}
 const old={};M.forEach(m=>old[m.code]=m);M.length=0;L.items.forEach((x,i)=>{const o=old[x.code]||{};const v=(x.s&&x.s.length)?x.s:[['',0]];const p=+v[0][1];const m={id:o.id||1000+i,c:x.c,n:x.n,d:x.d||'',p:p,k:o.k||'kofta',code:x.code};if(o.tag)m.tag=o.tag;if(v.length>1)m.s=v.map(a=>[a[0],+a[1]-p]);else if(o.s&&v[0][0])m.n=m.n+' — '+v[0][0];if(x.hide)m.hide=true;if(x.img)RP[x.code]=x.img;M.push(m)});
