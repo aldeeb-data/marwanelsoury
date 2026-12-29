@@ -302,9 +302,12 @@ const money=n=>n.toLocaleString('ar-EG')+' ج';
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const inCart=id=>cart.filter(x=>x.id===id).reduce((a,x)=>a+x.qty,0);
 function renderTabs(){$('#tabs').innerHTML=[['all','الكل'],...CATS].map(c=>`<button class="tab${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}
-function renderList(){const f=M.filter(m=>!m.hide&&(!q||(m.n+m.d).includes(q))&&(q||cat==='all'||m.c===cat));
+/* أي صنف عليه عرض لحظي من الكاشير يظهر تلقائيًا في قسم «العروض» (وفي أول القائمة) ويُطلب منه مباشرة */
+const onOff=m=>m.old&&m.old>m.p;
+function renderList(){const f=M.filter(m=>!m.hide&&(!q||(m.n+m.d).includes(q))&&(q||cat==='all'||m.c===cat||(cat==='O'&&onOff(m))));
 if(!f.length){$('#list').innerHTML='<div class="empty">لا توجد أصناف مطابقة لبحثك.</div>';return}
-$('#list').innerHTML=CATS.filter(([c])=>cat==='all'||cat===c).map(([c,t])=>{const its=f.filter(m=>m.c===c);if(!its.length)return'';
+const hasOff=!q&&f.some(onOff);const CO=hasOff?[...CATS.filter(x=>x[0]==='O'),...CATS.filter(x=>x[0]!=='O')]:CATS;
+$('#list').innerHTML=CO.filter(([c])=>cat==='all'||cat===c).map(([c,t])=>{const its=f.filter(m=>m.c===c||(c==='O'&&!q&&onOff(m)&&m.c!=='O'));if(!its.length)return'';
 return `<h2 class="cat" id="c-${c}">${t}</h2>`+its.map(m=>{const n=inCart(m.id);return `<div class="item"><button class="thumb" style="background:${BG[c]}" data-o="${m.id}" aria-label="تفاصيل ${m.n}">${m.tag?`<span class="tag">${m.tag}</span>`:''}${pic(m)}</button><button class="info" data-o="${m.id}" style="text-align:start"><h3>${m.n}</h3><p>${m.d}</p><span class="price nw">${m.old?`<del style="opacity:.6;font-weight:500">${money(m.old)}</del> `:""}${money(m.p)}</span></button>${n?`<button class="qbadge" data-o="${m.id}" aria-label="أضف المزيد">${n}×</button>`:`<button class="add" data-o="${m.id}" aria-label="إضافة ${m.n}">+</button>`}</div>`}).join('')}).join('')}
 const sub=()=>cart.reduce((a,x)=>a+x.unit*x.qty,0);
 /* أكواد الخصم تأتي من الكاشير: كود ظاهر بزر نسخ + أكواد خاصة مُشفّرة */
@@ -399,10 +402,11 @@ function apply(list,prices,hidden,info){if(!base)base=M.map(m=>({p:m.p,tag:m.tag
 const now=Date.now();(list||[]).filter(o=>!o.until||o.until>now).forEach(o=>{const m=(o.c&&M.find(x=>x.code===o.c))||M.find(x=>x.n.trim()===String(o.n).trim());if(m){m.tag=(o.t||'عرض');if(o.v&&m.s&&!m.s.some(x=>x[0]===o.v))return;if(o.v&&m.s&&m.s[1]&&o.v===m.s[1][0]){m.s[1][1]=o.p-m.p;m.s[1][0]=m.s[1][0]+' (عرض)'}else{const sz=m.s&&m.s[1]?m.s[1][1]+m.p:0;m.old=m.p;m.p=o.p;if(m.s&&m.s[1])m.s[1][1]=sz-m.p}}});
 try{renderList();bar()}catch(e){}
 const hot=(list||[]).filter(o=>!o.until||o.until>now);let el=document.getElementById('liveOff');if(!el){el=document.createElement('div');el.id='liveOff';const t=document.getElementById('tabs')||document.querySelector('.offers');t&&t.parentNode.insertBefore(el,t)}
-const sp=u=>/^(img|vid)\/[\w\/.-]+$/.test(u||'')?u:'';el.innerHTML=hot.map(o=>{const vd=sp(o.vd),im=sp(o.i);return `<div class="lo${vd||im?' lom':''}">${vd?`<video src="${vd}" ${im?`poster="${im}"`:''} autoplay muted loop playsinline preload="metadata"></video>`:im?`<img src="${im}" alt="" loading="lazy">`:''}<div class="lot"><b>🔥 ${o.t||'عرض'}</b> ${o.n} بـ <span class="nw">${o.p} ج</span> بدل <del class="nw">${o.old} ج</del></div></div>`}).join('');}
+const sp=u=>/^(img|vid)\/[\w\/.-]+$/.test(u||'')?u:'';el.innerHTML=hot.map(o=>{const vd=sp(o.vd),im=sp(o.i);const it=M.find(x=>x.code===o.c&&!x.hide);return `<div class="lo${vd||im?' lom':''}"${it?` data-lo="${it.id}" role="button" tabindex="0"`:''}>${vd?`<video src="${vd}" ${im?`poster="${im}"`:''} autoplay muted loop playsinline preload="metadata"></video>`:im?`<img src="${im}" alt="" loading="lazy">`:''}<div class="lot"><b>🔥 ${o.t||'عرض'}</b> ${o.n} بـ <span class="nw">${o.p} ج</span> بدل <del class="nw">${o.old} ج</del>${it?' <span class="loGo">اطلب الآن ←</span>':''}</div></div>`}).join('');
+if(!el.dataset.bound){el.dataset.bound=1;el.addEventListener('click',e=>{const d=e.target.closest('[data-lo]');if(d)itemSheet(+d.dataset.lo)})}}
 function use(d){if(!d)return;try{localStorage.setItem('mw_live',JSON.stringify(d))}catch(e){}apply(d.list,d.prices,d.hidden,d.info)}
 function get(m){if(m.attachment&&m.attachment.url){fetch(m.attachment.url).then(r=>r.json()).then(use).catch(()=>{})}else{try{use(JSON.parse(m.message))}catch(e){}}}
-const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}';document.head.appendChild(st);
+const st=document.createElement('style');st.textContent='#liveOff{padding:0 16px}#liveOff .lo{background:linear-gradient(90deg,#ff6a00,#C8102E);color:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-weight:700}#liveOff del{opacity:.75}#liveOff [data-lo]{cursor:pointer}#liveOff .loGo{display:inline-block;background:#fff;color:#C8102E;border-radius:999px;padding:2px 10px;margin-inline-start:6px;font-size:13px}';document.head.appendChild(st);
 let MV=0;
 /* كروت العروض أعلى الصفحة تأتي من الكاشير (إضافة/تعديل/حذف/صور) */
 function eh(t){return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
