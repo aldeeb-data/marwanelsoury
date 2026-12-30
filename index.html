@@ -301,7 +301,7 @@ const cart=[];let q='',cat='all',table=null,myOrders=[],mode='del',coupon=null,c
 const money=n=>n.toLocaleString('ar-EG')+' ج';
 const vib=()=>{try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
 const inCart=id=>cart.filter(x=>x.id===id).reduce((a,x)=>a+x.qty,0);
-function renderTabs(){$('#tabs').innerHTML=[['all','الكل'],...CATS].map(c=>`<button class="tab${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}
+function renderTabs(){const vis=M.filter(m=>!m.hide);const has=c=>c[0]==='O'?vis.some(m=>m.c==='O'||(m.old&&m.old>m.p)):vis.some(m=>m.c===c[0]);const CS=CATS.filter(has);if(cat!=='all'&&!CS.some(c=>c[0]===cat))cat='all';$('#tabs').innerHTML=[['all','الكل'],...CS].map(c=>`<button class="tab${c[0]===cat?' on':''}" data-c="${c[0]}">${c[1]}</button>`).join('')}
 /* أي صنف عليه عرض لحظي من الكاشير يظهر تلقائيًا في قسم «العروض» (وفي أول القائمة) ويُطلب منه مباشرة */
 const onOff=m=>m.old&&m.old>m.p;
 function renderList(){const f=M.filter(m=>!m.hide&&(!q||(m.n+m.d).includes(q))&&(q||cat==='all'||m.c===cat||(cat==='O'&&onOff(m))));
